@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-insu-green: #7bd34e;
+  --color-insu-green-hover: #67b83d;
+  --color-insu-blue: #1250a0;
+  --color-insu-blue-dark: #0a3570;
+  --color-insu-bg: #f8fafc;
+  --color-insu-text: #334155;
+}
+
+@layer base {
+  body {
+    @apply bg-insu-bg text-insu-text font-sans antialiased;
+  }
+}
