@@ -2,9 +2,9 @@ services:
   postgres:
     image: postgres:13
     environment:
-      - POSTGRES_DB=${POSTGRES_DB:-mydatabase}
-      - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=mydatabase
+      - POSTGRES_USER=juancho
+      - POSTGRES_PASSWORD=admin123
     ports:
       - 5432:5432
     volumes:
@@ -13,7 +13,7 @@ services:
   pgadmin:
     image: dpage/pgadmin4
     environment:
-      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:-admin@admin.com}
-      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:-root}
+      - PGADMIN_DEFAULT_EMAIL=juanchod1997@gmail.com
+      - PGADMIN_DEFAULT_PASSWORD=root
     ports:
       - 5050:80
