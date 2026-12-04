@@ -1,5 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 import logoInsuPlus from '../../assets/logo.png';
 import axios from 'axios';
 
@@ -17,6 +18,7 @@ const normalizeRole = (value) => {
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [loginError, setLoginError] = useState('');
   
   // Extraemos el rol que viene de la pantalla anterior. 
   // Si alguien entra directamente a /login, definimos 'emprendedor' por defecto.
@@ -32,7 +34,8 @@ export default function Login() {
       // Hacemos la petición al backend login
       const response = await axios.post('http://localhost:3000/api/v1/auth/login', {
         email: data.email,
-        password: data.password
+        password: data.password,
+        role: selectedRole
       });
 
       console.log("Respuesta del login:", response.data);
@@ -64,14 +67,13 @@ export default function Login() {
         localStorage.setItem('userEmail', userData.email);
       }
 
+      setLoginError('');
       // SOLO si el login fue exitoso, redirigimos al dashboard
       navigate('/dashboard');
 
     } catch (error) {
       console.error("Error en el login:", error);
-      // Mostramos el error del backend 
-      alert(error.response?.data?.message || 'Correo o contraseña incorrectos');
-      // Al no haber navigate() aquí, el usuario se queda en el login para intentarlo de nuevo
+      setLoginError(error.response?.data?.message || 'Correo o contraseña incorrectos o el rol no coincide con la cuenta.');
     }
   };
 
@@ -108,6 +110,12 @@ export default function Login() {
         <h2 className="text-xl font-bold text-gray-800 mb-6 text-center">
           Ingresa tus datos {/* */}
         </h2>
+
+        {loginError && (
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 font-medium">
+            {loginError}
+          </div>
+        )}
 
         {/* Formulario manejado por react-hook-form */}
         <form onSubmit={handleSubmit(onSubmitLogin)} className="space-y-5">

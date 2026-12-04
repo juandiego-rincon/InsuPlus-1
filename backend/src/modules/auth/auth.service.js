@@ -7,6 +7,11 @@ const crypto = require('crypto');
 const { hashPassword, verifyPassword } = require('../../utils/bcrypt');
 const { signToken } = require('../../utils/jwt');
 
+const normalizeRole = (value) => {
+  if (!value) return '';
+  return String(value).trim().toLowerCase();
+};
+
 const registerUser = async (data) => {
   const {
     email,
@@ -113,17 +118,23 @@ const registerUser = async (data) => {
     throw error; // Re-lanzamos el error para que lo capture el middleware global
   }
 };
-const loginUser = async ({ email, password }) => {
-  // Buscar usuario.
+const loginUser = async ({ email, password, role }) => {
   const user = await models.User.findOne({
     where: { email },
     include: ['role']
   });
+
   if (!user) {
     throw boom.unauthorized('Correo o contraseña incorrectos');
   }
 
-  // Comparar contraseña
+  const selectedRole = normalizeRole(role);
+  const userRole = normalizeRole(user.role?.role);
+
+  if (selectedRole && selectedRole !== userRole) {
+    throw boom.unauthorized('El rol seleccionado no coincide con esta cuenta.');
+  }
+
   const isMatch = await verifyPassword(password, user.password);
   if (!isMatch) {
     throw boom.unauthorized('Correo o contraseña incorrectos');
@@ -135,7 +146,8 @@ const loginUser = async ({ email, password }) => {
   // Generar JWT
   const payload = {
     sub: user.id,
-    roleName: user.roleName
+    role: user.role.role,
+    email: user.email
   };
   const token = signToken(payload);
   return {
@@ -143,7 +155,7 @@ const loginUser = async ({ email, password }) => {
     user: {
       id: user.id,
       email: user.email,
-      role: user.role.role // ej: "EMPRESA" o "PRODUCTOR"
+      role: user.role.role
     }
   };
 };

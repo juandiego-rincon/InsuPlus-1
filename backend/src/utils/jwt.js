@@ -6,7 +6,7 @@ const signToken = (payload, expiresIn = '15d') => {
   return jwt.sign(payload, config.jwtSecret, { expiresIn });
 };
 
-// Función para validar el token (la usarás en tus middlewares de autenticación)
+// Función para validar el token
 const verifyToken = (token) => {
   return jwt.verify(token, config.jwtSecret);
 };

@@ -1,16 +1,38 @@
 @import "tailwindcss";
 
-@theme {
-  --color-insu-green: #7bd34e;
-  --color-insu-green-hover: #67b83d;
-  --color-insu-blue: #1250a0;
-  --color-insu-blue-dark: #0a3570;
-  --color-insu-bg: #f8fafc;
-  --color-insu-text: #334155;
+:root {
+  --insu-green: #7bd34e;
+  --insu-green-hover: #67b83d;
+  --insu-blue: #1250a0;
+  --insu-blue-dark: #0a3570;
+  --insu-bg: #f8fafc;
+  --insu-text: #334155;
 }
 
-@layer base {
-  body {
-    @apply bg-insu-bg text-insu-text font-sans antialiased;
-  }
+body {
+  background-color: var(--insu-bg);
+  color: var(--insu-text);
+  font-family: sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+.bg-insu-bg { background-color: var(--insu-bg); }
+.bg-insu-blue { background-color: var(--insu-blue); }
+.bg-insu-blue-dark { background-color: var(--insu-blue-dark); }
+.bg-insu-green { background-color: var(--insu-green); }
+
+.text-insu-text { color: var(--insu-text); }
+.text-insu-blue { color: var(--insu-blue); }
+.text-insu-blue-dark { color: var(--insu-blue-dark); }
+.text-insu-green { color: var(--insu-green); }
+
+.border-insu-blue { border-color: var(--insu-blue); }
+.border-insu-green { border-color: var(--insu-green); }
+
+.hover\:text-insu-blue:hover { color: var(--insu-blue); }
+.hover\:text-insu-blue-dark:hover { color: var(--insu-blue-dark); }
+
+.focus\:border-insu-blue:focus { border-color: var(--insu-blue); }
+.focus\:ring-insu-blue:focus { box-shadow: 0 0 0 2px rgba(18, 80, 160, 0.2); }
+.focus\:ring-insu-blue\/20:focus { box-shadow: 0 0 0 2px rgba(18, 80, 160, 0.2); }

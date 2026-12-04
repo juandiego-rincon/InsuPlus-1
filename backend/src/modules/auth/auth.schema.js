@@ -66,6 +66,10 @@ const registerSchema = Joi.object({
 const loginSchema = Joi.object({
   email: email.required(),
   password: Joi.string().required(),
+  role: Joi.string().valid('emprendedor', 'productor', 'empresa').insensitive().required().messages({
+    'any.only': 'El rol debe ser emprendedor, productor o empresa.',
+    'any.required': 'El rol es obligatorio para iniciar sesión.'
+  })
 });
 // Schema para solicitar la recuperación
 const recoverySchema = Joi.object({
