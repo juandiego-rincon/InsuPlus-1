@@ -2,6 +2,13 @@ const { models } = require('../../libs/sequelize');
 const { Sequelize } = require('sequelize');
 const boom = require('@hapi/boom');
 
+const SENSITIVE_USER_FIELDS = [
+  'password',
+  'recovery_token',
+  'recovery_token_used',
+  'recovery_token_expires_at'
+];
+
 class AdminService {
   constructor() {}
 
@@ -23,20 +30,20 @@ class AdminService {
   }
 
   async getAllUsers() {
-    // Un administrador necesita ver todo, incluyendo estados, pero seguimos protegiendo el password
+    // Un administrador necesita ver todo, incluyendo estados, pero seguimos protegiendo el password y tokens
     return await models.User.findAll({
-      attributes: { exclude: ['password'] },
+      attributes: { exclude: SENSITIVE_USER_FIELDS },
       include: ['role']
     });
   }
 
   async getAllPublications() {
-    // Lista completa de publicaciones para moderación, excluyendo el password del autor
+    // Lista completa de publicaciones para moderación, excluyendo el password y tokens del autor
     return await models.Publication.findAll({
       include: [
         {
           association: 'author',
-          attributes: { exclude: ['password'] }
+          attributes: { exclude: SENSITIVE_USER_FIELDS }
         },
         'category'
       ]

@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const authController = require('./auth.controller');
 const validatorHandler = require('../../middlewares/validator.handler');
 const { registerSchema, loginSchema, recoverySchema, resetPasswordSchema } = require('./auth.schema');
@@ -6,6 +7,30 @@ const passport = require('passport');
 const { checkActiveUser, verifyRoles } = require('../../middlewares/auth.handler');
 
 const router = express.Router();
+
+const recoveryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    statusCode: 429,
+    error: 'Too Many Requests',
+    message: 'Demasiadas solicitudes de recuperación. Intenta nuevamente en 15 minutos.'
+  }
+});
+
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    statusCode: 429,
+    error: 'Too Many Requests',
+    message: 'Demasiados intentos para restablecer la contraseña. Intenta nuevamente en 15 minutos.'
+  }
+});
 
 // Flujo: POST /register -> Validar datos (Joi) -> Controlador
 router.post('/register',
@@ -22,10 +47,12 @@ router.get('/me',
   authController.getMe
 );
 router.post('/recovery',
+  recoveryLimiter,
   validatorHandler(recoverySchema, 'body'),
   authController.recovery
 );
 router.post('/reset-password',
+  resetPasswordLimiter,
   validatorHandler(resetPasswordSchema, 'body'),
   authController.resetPassword
 );

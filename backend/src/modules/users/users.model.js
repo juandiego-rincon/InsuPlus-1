@@ -40,6 +40,22 @@ const UserSchema = {
     type: DataTypes.DATE,
     field: 'created_at',
     defaultValue: Sequelize.NOW
+  },
+  recovery_token: {
+    allowNull: true,
+    type: DataTypes.STRING,
+    field: 'recovery_token'
+  },
+  recovery_token_used: {
+    allowNull: false,
+    type: DataTypes.BOOLEAN,
+    field: 'recovery_token_used',
+    defaultValue: false
+  },
+  recovery_token_expires_at: {
+    allowNull: true,
+    type: DataTypes.DATE,
+    field: 'recovery_token_expires_at'
   }
 };
 

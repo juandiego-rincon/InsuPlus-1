@@ -6,6 +6,15 @@ const crypto = require('crypto');
 
 const { hashPassword, verifyPassword } = require('../../utils/bcrypt');
 const { signToken } = require('../../utils/jwt');
+const { sendPasswordRecoveryEmail } = require('../../utils/mailer');
+
+const RECOVERY_EXPIRATION_MINUTES = 15;
+const RECOVERY_GENERIC_MESSAGE =
+  'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.';
+
+const hashRecoveryToken = (token) => {
+  return crypto.createHash('sha256').update(token).digest('hex');
+};
 
 const normalizeRole = (value) => {
   if (!value) return '';
@@ -184,30 +193,55 @@ const getUserProfile = async (userId) => {
 const sendRecovery = async (email) => {
   // Buscar usuario
   const user = await models.User.findOne({ where: { email } });
+  // Retornamos siempre el mismo mensaje para evitar enumeración de correos
   if (!user) {
-    throw boom.unauthorized('Unauthorized');
+    return {
+      message: RECOVERY_GENERIC_MESSAGE
+    };
   }
-  // Generar token temporal
-  const token = crypto.randomBytes(32).toString('hex');
+  // Generar token temporal y guardar únicamente su hash SHA-256 en BD
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const hashedToken = hashRecoveryToken(rawToken);
   // Calcular la fecha de expiración (15 minutos desde el momento actual)
   const expirationDate = new Date();
-  expirationDate.setMinutes(expirationDate.getMinutes() + 15);
+  expirationDate.setMinutes(expirationDate.getMinutes() + RECOVERY_EXPIRATION_MINUTES);
   // Guardar en base de datos
   await user.update({
-    recovery_token: token,
+    recovery_token: hashedToken,
     recovery_token_used: false, // Siempre en false cuando se crea uno nuevo
     recovery_token_expires_at: expirationDate
   });
-  // Enviar email (simulado)
-  const recoveryLink = `http://tudominio.com/recuperar-password?token=${token}`;
+  const profile = await models.Profile.findOne({
+    where: { userId: user.id },
+    attributes: ['name']
+  });
+  // Enviar email real con Nodemailer
+  try {
+    await sendPasswordRecoveryEmail({
+      to: user.email,
+      token: rawToken,
+      name: profile?.name,
+      expiresInMinutes: RECOVERY_EXPIRATION_MINUTES
+    });
+  } catch (error) {
+    // Limpiar el token si el envío falla para no dejar tokens inutilizables
+    await user.update({
+      recovery_token: null,
+      recovery_token_used: false,
+      recovery_token_expires_at: null
+    });
+    console.error('Error enviando correo de recuperación:', error.message);
+    throw boom.badGateway('No se pudo enviar el correo de recuperación. Intenta nuevamente más tarde.');
+  }
   // Response
   return {
-    message: "Recovery email sent"
+    message: RECOVERY_GENERIC_MESSAGE
   };
 };
 const resetPassword = async (token, newPassword) => {
-  // Buscar token (Buscamos al usuario que tenga este token asignado)
-  const user = await models.User.findOne({ where: { recovery_token: token } });
+  const hashedToken = hashRecoveryToken(token);
+  // Buscar token hasheado en la base de datos
+  const user = await models.User.findOne({ where: { recovery_token: hashedToken } });
 
   // Si no hay usuario con ese token, lanzamos error
   if (!user) {
@@ -216,18 +250,23 @@ const resetPassword = async (token, newPassword) => {
 
   // Verificar: used = false y expires_at > now()
   const now = new Date();
-  if (user.recovery_token_used === true || user.recovery_token_expires_at < now) {
+  if (
+    user.recovery_token_used === true ||
+    !user.recovery_token_expires_at ||
+    user.recovery_token_expires_at < now
+  ) {
     throw boom.unauthorized('Invalid or expired token');
   }
 
   // Hash nueva contraseña (usando nuestra función de utils)
   const hashedPassword = await hashPassword(newPassword);
 
-  // Actualizar usuario y Marcar token usado
+  // Actualizar usuario y marcar token usado
   await user.update({
     password: hashedPassword,
     recovery_token_used: true,
-    recovery_token: null // Opcional: limpiar el token por seguridad extra
+    recovery_token: null,
+    recovery_token_expires_at: null
   });
 
   // Response
