@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import AboutInsuPlus from './pages/AboutInsuPlus';
 import Support from './pages/Support';
+import Admin from './pages/Admin';
 
 function App() {
   return (
@@ -25,6 +26,8 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/about" element={<AboutInsuPlus />} />
         <Route path="/support" element={<Support />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/login" element={<Login forceRole="admin" />} />
       </Routes>
     </BrowserRouter>
   );

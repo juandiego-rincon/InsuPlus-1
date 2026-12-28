@@ -2,7 +2,7 @@ const express = require ('express');
 const path = require('path');
 const cors = require('cors');
 const sequelize = require('./libs/sequelize');
-const { createRoles } = require('./utils/initialSetup');
+const { createRoles, createAdminUser } = require('./utils/initialSetup');
 const routerApi = require('./routes');
 
 require('./modules/auth/auth.strategy');
@@ -45,8 +45,9 @@ sequelize.sync({ force: false })
   .then(async () => {
     console.log('Base de datos conectada.');
 
-   //  Ejecutamos la creación de roles ANTES de escuchar peticiones
+   //  Ejecutamos la creación de roles y usuario Admin ANTES de escuchar peticiones
      await createRoles(sequelize);
+     await createAdminUser(sequelize);
 
 
 app.listen(port, () => {

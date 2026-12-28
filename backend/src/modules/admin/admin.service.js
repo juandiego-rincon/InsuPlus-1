@@ -31,9 +31,15 @@ class AdminService {
   }
 
   async getAllPublications() {
-    // Lista completa de publicaciones para moderación
+    // Lista completa de publicaciones para moderación, excluyendo el password del autor
     return await models.Publication.findAll({
-      include: ['author', 'category']
+      include: [
+        {
+          association: 'author',
+          attributes: { exclude: ['password'] }
+        },
+        'category'
+      ]
     });
   }
 

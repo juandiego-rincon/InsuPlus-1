@@ -9,14 +9,16 @@ const {
 } = require('./admin.controller');
 
 // Importamos los middlewares de seguridad
-// passport autentica quién es el usuario; checkRoles autoriza si tiene el nivel adecuado
-// const passport = require('passport');
-// const { checkRoles } = require('../../middlewares/auth.handler');
+// passport autentica quién es el usuario; checkActiveUser valida que esté activo;
+// verifyRoles autoriza si tiene el rol adecuado
+const passport = require('passport');
+const { checkActiveUser, verifyRoles } = require('../../middlewares/auth.handler');
 
 // Aplicamos la seguridad a nivel de enrutador para no repetirla en cada ruta
-// Todo lo que pase por aquí debe estar logueado y ser 'admin'
-// router.use(passport.authenticate('jwt', { session: false }));
-// router.use(checkRoles('admin'));
+// Todo lo que pase por aquí debe estar autenticado, activo y tener rol 'admin'
+router.use(passport.authenticate('jwt', { session: false }));
+router.use(checkActiveUser);
+router.use(verifyRoles('admin'));
 
 // GET /api/v1/admin/dashboard
 router.get('/dashboard', getDashboard);
