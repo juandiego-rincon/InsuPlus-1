@@ -84,6 +84,7 @@ const createAdminUser = async (sequelize) => {
       const updates = {};
       if (existingUser.roles !== adminRole.role) updates.roles = adminRole.role;
       if (existingUser.status !== true) updates.status = true;
+      if (existingUser.is_email_verified !== true) updates.is_email_verified = true;
 
       if (Object.keys(updates).length > 0) {
         await existingUser.update(updates);
@@ -99,7 +100,8 @@ const createAdminUser = async (sequelize) => {
       email: adminEmail,
       password: hashedPassword,
       roles: adminRole.role,
-      status: true
+      status: true,
+      is_email_verified: true
     });
 
     if (Profile) {

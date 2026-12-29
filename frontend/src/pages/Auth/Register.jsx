@@ -1,10 +1,18 @@
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
+import logoInsuPlus from '../../assets/logo.png';
 
 export default function Register() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registerError, setRegisterError] = useState('');
+  const [registeredEmail, setRegisteredEmail] = useState('');
+  const [pendingPayload, setPendingPayload] = useState(null);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState('');
   
   // Capturamos el rol elegido en la pantalla de Roles.jsx
   // Si no hay rol (alguien forzó la URL), por defecto asume 'emprendedor'
@@ -49,22 +57,43 @@ const onSubmitRegister = async (data) => {
 
     console.log("Datos enviados al backend:", payload);
     
-  // Petición Axios al backend
+    // Petición Axios al backend
+    setRegisterError('');
+    setIsSubmitting(true);
     try {
       // Puerto dónde esta corriendo el backend
       const response = await axios.post('http://localhost:3000/api/v1/auth/register', payload);
       
       console.log("Respuesta del servidor:", response.data);
-      alert('¡Registro exitoso en InsuPlus!');
-      
-      // Tras un registro exitoso, lo ideal es enviarlo al Login para que inicie sesión
-      navigate('/login', { state: { role: currentRole } });
+      setPendingPayload(payload);
+      setRegisteredEmail(data.email);
+      setResendMessage('');
       
     } catch (error) {
       console.error("Error en la petición:", error.response?.data);
-      alert(error.response?.data?.message || 'Hubo un error al intentar registrar el usuario');
+      setRegisterError(error.response?.data?.message || 'Hubo un error al intentar registrar el usuario');
+    } finally {
+      setIsSubmitting(false);
     }
     
+  };
+
+  const handleResendVerification = async () => {
+    if (!pendingPayload) return;
+    setResendLoading(true);
+    setResendMessage('');
+    try {
+      const response = await axios.post('http://localhost:3000/api/v1/auth/register', pendingPayload);
+      setResendMessage(
+        response.data?.message || 'Te enviamos un nuevo enlace de verificación.'
+      );
+    } catch (error) {
+      setResendMessage(
+        error.response?.data?.message || 'No se pudo reenviar el correo. Intenta más tarde.'
+      );
+    } finally {
+      setResendLoading(false);
+    }
   };
 
   // Título dinámico basado en el rol[cite: 1]
@@ -73,6 +102,59 @@ const onSubmitRegister = async (data) => {
     if (currentRole === 'productor') return "Registro productor"; /*[cite: 1] */
     return "Registro empresa"; /*[cite: 1] */
   };
+
+  if (registeredEmail) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-blue-50 p-4">
+        <div className="bg-white p-8 rounded-[2rem] shadow-2xl w-full max-w-md border border-gray-100 text-center space-y-4">
+          <div className="flex justify-center mb-2">
+            <img src={logoInsuPlus} alt="Logo InsuPlus" className="w-52 h-auto object-contain" />
+          </div>
+          <div className="w-14 h-14 mx-auto rounded-full bg-green-100 text-green-600 flex items-center justify-center">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-insu-blue-dark">¡Confirma tu correo!</h2>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            Enviamos un enlace de verificación a <strong>{registeredEmail}</strong>. Tu cuenta <strong>no se creará en InsuPlus</strong> hasta que hagas clic en el botón del correo para confirmar y completar tu registro.
+          </p>
+          {resendMessage && (
+            <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-insu-blue-dark font-medium">
+              {resendMessage}
+            </div>
+          )}
+          <div className="pt-2 space-y-3">
+            <button
+              type="button"
+              onClick={() => navigate('/login', { state: { role: currentRole } })}
+              className="w-full bg-insu-blue text-white font-bold py-3 px-8 rounded-full hover:bg-insu-blue-dark transition-all shadow-md"
+            >
+              Ir a iniciar sesión
+            </button>
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={resendLoading}
+              className="w-full text-sm font-medium text-insu-blue hover:underline disabled:opacity-60"
+            >
+              {resendLoading ? 'Reenviando...' : '¿No te llegó? Reenviar correo de verificación'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRegisteredEmail('');
+                setResendMessage('');
+              }}
+              className="w-full text-xs font-medium text-gray-500 hover:text-gray-700 hover:underline"
+            >
+              Corregir correo o volver al formulario
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-blue-50 p-4 relative py-10">
@@ -92,6 +174,12 @@ const onSubmitRegister = async (data) => {
           </h2>
           <div className="w-6"></div> {/* Espaciador para centrar el título */}
         </div>
+
+        {registerError && (
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 font-medium">
+            {registerError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit(onSubmitRegister)} className="space-y-4">
           
@@ -224,9 +312,10 @@ const onSubmitRegister = async (data) => {
           <div className="pt-4 flex justify-center">
             <button 
               type="submit"
-              className="bg-insu-blue text-white font-bold py-3 px-12 rounded-full hover:bg-insu-blue-dark transition-all shadow-md w-full md:w-auto"
+              disabled={isSubmitting}
+              className="bg-insu-blue text-white font-bold py-3 px-12 rounded-full hover:bg-insu-blue-dark transition-all shadow-md w-full md:w-auto disabled:opacity-60"
             >
-              Continuar {/*[cite: 1] */}
+              {isSubmitting ? 'Registrando...' : 'Continuar'} {/*[cite: 1] */}
             </button>
           </div>
 

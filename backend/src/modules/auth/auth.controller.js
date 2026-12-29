@@ -3,7 +3,7 @@ const authService = require('./auth.service');
 const register = async (req, res, next) => {
   try {
     const response = await authService.registerUser(req.body);
-    res.status(201).json(response);
+    res.status(202).json(response);
   } catch (error) {
     next(error);
   }
@@ -52,6 +52,24 @@ const resetPassword = async (req, res, next) => {
     next(error);
   }
 };
+const verifyEmail = async (req, res, next) => {
+  try {
+    const { token } = req.body;
+    const response = await authService.verifyEmail(token);
+    res.status(response.created ? 201 : 200).json(response);
+  } catch (error) {
+    next(error);
+  }
+};
+const resendVerification = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    const response = await authService.resendVerification(email);
+    res.json(response);
+  } catch (error) {
+    next(error);
+  }
+};
 const logout = async (req, res, next) => {
   try {
     // En JWT simple, le confirmamos al cliente que el flujo es correcto
@@ -62,6 +80,15 @@ const logout = async (req, res, next) => {
   }
 };
 
-module.exports = { register, login, getMe, recovery, resetPassword, logout };
+module.exports = {
+  register,
+  login,
+  getMe,
+  verifyEmail,
+  resendVerification,
+  recovery,
+  resetPassword,
+  logout
+};
 
 

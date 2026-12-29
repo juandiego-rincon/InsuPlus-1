@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 import logoInsuPlus from '../../assets/logo.png';
@@ -20,6 +20,9 @@ export default function Login({ forceRole } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const [loginError, setLoginError] = useState('');
+  const [needsVerificationEmail, setNeedsVerificationEmail] = useState('');
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendFeedback, setResendFeedback] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   
   // Si se entra por /admin/login usamos forceRole='admin';
@@ -71,6 +74,8 @@ export default function Login({ forceRole } = {}) {
       }
 
       setLoginError('');
+      setNeedsVerificationEmail('');
+      setResendFeedback('');
       // Redirigimos al panel admin si el rol es 'admin', de lo contrario al dashboard
       if (normalizedRole === 'admin') {
         navigate('/admin');
@@ -80,7 +85,36 @@ export default function Login({ forceRole } = {}) {
 
     } catch (error) {
       console.error("Error en el login:", error);
+      const status = error.response?.status;
+      setResendFeedback('');
+      if (status === 403) {
+        setNeedsVerificationEmail(data.email || '');
+      } else {
+        setNeedsVerificationEmail('');
+      }
       setLoginError(error.response?.data?.message || 'Correo o contraseña incorrectos o el rol no coincide con la cuenta.');
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!needsVerificationEmail) return;
+    setResendLoading(true);
+    setResendFeedback('');
+    try {
+      const response = await axios.post('http://localhost:3000/api/v1/auth/resend-verification', {
+        email: needsVerificationEmail
+      });
+      setResendFeedback(
+        response.data?.message ||
+          'Si el correo está registrado y pendiente de verificación, recibirás un nuevo enlace.'
+      );
+    } catch (error) {
+      setResendFeedback(
+        error.response?.data?.message ||
+          'No se pudo reenviar el correo de verificación. Intenta más tarde.'
+      );
+    } finally {
+      setResendLoading(false);
     }
   };
 
@@ -119,8 +153,24 @@ export default function Login({ forceRole } = {}) {
         </h2>
 
         {loginError && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 font-medium">
-            {loginError}
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 font-medium space-y-2">
+            <p>{loginError}</p>
+            {needsVerificationEmail && (
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                disabled={resendLoading}
+                className="text-insu-blue underline font-semibold hover:text-insu-blue-dark disabled:opacity-60"
+              >
+                {resendLoading ? 'Enviando enlace...' : 'Reenviar correo de verificación'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {resendFeedback && (
+          <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 font-medium">
+            {resendFeedback}
           </div>
         )}
 
@@ -198,9 +248,9 @@ export default function Login({ forceRole } = {}) {
 
         {/* Enlace de recuperación */}
         <div className="mt-8 text-center">
-          <a href="#olvide-password" className="text-gray-600 text-sm font-medium hover:text-insu-blue hover:underline transition-colors">
-            Olvidaste tu contraseña {/*[cite: 1] */}
-          </a>
+          <Link to="/recuperar-password" className="text-gray-600 text-sm font-medium hover:text-insu-blue hover:underline transition-colors">
+            Olvidaste tu contraseña
+          </Link>
         </div>
 
       </div>

@@ -6,7 +6,9 @@ const SENSITIVE_USER_FIELDS = [
   'password',
   'recovery_token',
   'recovery_token_used',
-  'recovery_token_expires_at'
+  'recovery_token_expires_at',
+  'verification_token',
+  'verification_token_expires_at'
 ];
 
 class AdminService {

@@ -5,6 +5,8 @@ import Home from './pages/Home';
 import Roles from './pages/Roles';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
+import VerifyEmail from './pages/Auth/VerifyEmail';
+import ResetPassword from './pages/Auth/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import AboutInsuPlus from './pages/AboutInsuPlus';
@@ -20,6 +22,9 @@ function App() {
         <Route path="/roles" element={<Roles />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verificar-correo" element={<VerifyEmail />} />
+        <Route path="/recuperar-password" element={<ResetPassword />} />
+        <Route path="/olvide-password" element={<ResetPassword />} />
         
         {/* Rutas Protegidas */}
         <Route path="/dashboard" element={<Dashboard />} />

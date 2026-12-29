@@ -75,9 +75,35 @@ const recoverySchema = Joi.object({
   email: email.required(),
 });
 const resetPasswordSchema = Joi.object({
-  token: Joi.string().required(),
-  password: password.required(),
+  token: Joi.string().required().messages({
+    'any.required': 'El token de recuperación es obligatorio.',
+    'string.empty': 'El token de recuperación es obligatorio.'
+  }),
+  password: password.required().messages({
+    'any.required': 'La nueva contraseña es obligatoria.'
+  }),
+  passwordConfirmation: Joi.any().valid(Joi.ref('password')).messages({
+    'any.only': 'Las contraseñas deben coincidir.'
+  })
+});
+const verifyEmailSchema = Joi.object({
+  token: Joi.string().required().messages({
+    'any.required': 'El token de verificación es obligatorio.',
+    'string.empty': 'El token de verificación es obligatorio.'
+  })
+});
+const resendVerificationSchema = Joi.object({
+  email: email.required().messages({
+    'any.required': 'El correo electrónico es obligatorio.'
+  })
 });
 
-module.exports = { registerSchema, loginSchema, recoverySchema, resetPasswordSchema };
+module.exports = {
+  registerSchema,
+  loginSchema,
+  recoverySchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+  resendVerificationSchema
+};
 

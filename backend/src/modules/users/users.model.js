@@ -56,6 +56,22 @@ const UserSchema = {
     allowNull: true,
     type: DataTypes.DATE,
     field: 'recovery_token_expires_at'
+  },
+  is_email_verified: {
+    allowNull: false,
+    type: DataTypes.BOOLEAN,
+    field: 'is_email_verified',
+    defaultValue: false
+  },
+  verification_token: {
+    allowNull: true,
+    type: DataTypes.STRING,
+    field: 'verification_token'
+  },
+  verification_token_expires_at: {
+    allowNull: true,
+    type: DataTypes.DATE,
+    field: 'verification_token_expires_at'
   }
 };
 
