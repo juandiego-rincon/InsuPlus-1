@@ -176,7 +176,6 @@ Cada rol tiene acceso a funcionalidades específicas mediante control de autoriz
 - Mensajería en tiempo real.
 - Geolocalización.
 - Recomendaciones inteligentes.
-- Panel administrativo.
 - Estadísticas.
 - Aplicación móvil.
 
