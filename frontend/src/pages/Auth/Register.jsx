@@ -18,7 +18,7 @@ export default function Register() {
 
   // Función que procesará el registro
 const onSubmitRegister = async (data) => {
-    // 1. Aquí preparamos el Payload (los datos) exactamente como los espera tu backend PERN
+    // 1. Aquí preparamos el Payload (los datos)
     const payload = {
       email: data.email,
       password: data.password,
@@ -27,7 +27,7 @@ const onSubmitRegister = async (data) => {
       role: currentRole, // 'emprendedor', 'productor' o 'empresa'
     };
 
-    // 2. Lógica condicional basada en el rol (Aplicando la estructura de tu DB)
+    // 2. Lógica condicional basada en el rol
     if (currentRole === 'empresa') {
       payload.organizationName = data.organizationName; // Requerimiento clave de tu backend
       payload.nit = data.nit;
